@@ -29,6 +29,8 @@
 #include "drv_xiaomi_compact4.h"
 #include "drv_DCF77.h"
 
+#include "drv_sofarModbus.h"
+
 void DRV_MQTTServer_Init();
 void DRV_MQTTServer_AppendInformationToHTTPIndexPage(http_request_t *request, int bPreState);
 void DRV_MQTTServer_RunEverySecond();
@@ -84,6 +86,27 @@ static driver_t g_drivers[] = {
 	false,                                   // loaded
 	},
 #endif
+
+#if ENABLE_DRIVER_SOFARMB
+	//drvdetail:{"name":"SofarMB",
+	//drvdetail:"title":"Sofar Modbus",
+	//drvdetail:"descr":"Reads Sofar inverter registers over Modbus RTU.",
+	//drvdetail:"requires":""}
+	{ "SofarMB",                             // Driver Name
+	SofarMB_Init,                            // Init
+	SofarMB_OnEverySecond,                   // onEverySecond
+	NULL,                                    // appendInformationToHTTPIndexPage
+	SofarMB_RunQuickTick,                    // runQuickTick
+	SofarMB_Shutdown,                        // stopFunction
+	NULL,                                    // onChannelChanged
+	NULL,                                    // onHassDiscovery
+	false,                                   // loaded
+	},
+#endif
+
+
+
+
 #if ENABLE_DRIVER_ROOMBA
 	//drvdetail:{"name":"Roomba",
 	//drvdetail:"title":"Roomba",
