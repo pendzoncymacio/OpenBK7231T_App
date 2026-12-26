@@ -20,6 +20,7 @@
 #include "drv_uart.h"
 #include "drv_gaitekAC.h"
 #include "drv_ds1820_simple.h"
+#include "drv_sofarModbus.h"
 #include "drv_ds1820_full.h"
 #include "drv_ds1820_common.h"
 #include "drv_ds3231.h"
@@ -125,6 +126,22 @@ static driver_t g_drivers[] = {
 	NULL,                                    // runQuickTick
 	NULL,                                    // stopFunction
 	TCA9554_OnChannelChanged,                // onChannelChanged
+	NULL,                                    // onHassDiscovery
+	false,                                   // loaded
+	},
+#endif
+#if ENABLE_DRIVER_SOFARMB
+	//drvdetail:{"name":"SofarMB",
+	//drvdetail:"title":"Sofar Modbus",
+	//drvdetail:"descr":"Reads Sofar inverter registers over Modbus RTU (UART) into channels.",
+	//drvdetail:"requires":""}
+	{ "SofarMB",                             // Driver Name
+	SofarMB_Init,                            // Init
+	SofarMB_OnEverySecond,                   // onEverySecond
+	NULL,                                    // appendInformationToHTTPIndexPage
+	SofarMB_RunQuickTick,                    // runQuickTick
+	SofarMB_Shutdown,                        // stopFunction
+	NULL,                                    // onChannelChanged
 	NULL,                                    // onHassDiscovery
 	false,                                   // loaded
 	},

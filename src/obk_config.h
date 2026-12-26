@@ -696,6 +696,7 @@
 
 #elif PLATFORM_RDA5981
 
+#define ENABLE_DRIVER_SOFARMB					1
 #define ENABLE_EXPAND_CONSTANT					1
 #define ENABLE_HA_DISCOVERY						1
 #define ENABLE_MQTT								1

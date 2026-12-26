@@ -107,6 +107,7 @@ OBKM_SRC  += $(OBK_SRCS)driver/drv_drawers.c
 OBKM_SRC  += $(OBK_SRCS)driver/drv_doorSensorWithDeepSleep.c
 OBKM_SRC  += $(OBK_SRCS)driver/drv_ds1820_common.c
 OBKM_SRC  += $(OBK_SRCS)driver/drv_ds1820_simple.c
+OBKM_SRC  += $(OBK_SRCS)driver/drv_sofarModbus.c
 OBKM_SRC  += $(OBK_SRCS)driver/drv_ds1820_full.c
 OBKM_SRC  += $(OBK_SRCS)driver/drv_esphome_api.c
 OBKM_SRC  += $(OBK_SRCS)driver/drv_esphome_api_server.c
