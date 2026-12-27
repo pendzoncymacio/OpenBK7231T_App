@@ -226,6 +226,22 @@ static void SMB_ParseRx(void) {
 static void SMB_UartStart(void) {
 	UART_InitUART(smb_baud, 0, false);
 	UART_InitReceiveRingBuffer(SMB_RX_BUFFER);
+	ADDLOG_INFO(LOG_FEATURE_DRV, "SofarMB: UART started, baud=%i, secondary UART flag=%i",
+		smb_baud, CFG_HasFlag(OBK_FLAG_USE_SECONDARY_UART) ? 1 : 0);
+}
+
+// test: sends N bytes of 0x55 (alternating bits) so the line is easy to see on a scope/analyzer
+static commandResult_t CMD_SMB_Tx(const void *context, const char *cmd, const char *args, int cmdFlags) {
+	int i, n;
+	Tokenizer_TokenizeString(args, 0);
+	n = Tokenizer_GetArgIntegerDefault(0, 16);
+	if (n < 1) n = 1;
+	if (n > 200) n = 200;
+	for (i = 0; i < n; i++) {
+		UART_SendByte(0x55);
+	}
+	ADDLOG_INFO(LOG_FEATURE_DRV, "SofarMB: sent %i x 0x55", n);
+	return CMD_RES_OK;
 }
 
 static commandResult_t CMD_SMB_Setup(const void *context, const char *cmd, const char *args, int cmdFlags) {
@@ -348,6 +364,7 @@ void SofarMB_Init(void) {
 		CMD_RegisterCommand("SofarMB_Clear", CMD_SMB_Clear, NULL);
 		//cmddetail:{"name":"SofarMB_Dump","args":"","descr":"Logs cached register values and counters.","fn":"CMD_SMB_Dump","file":"driver/drv_sofarModbus.c","requires":"","examples":"SofarMB_Dump"}
 		CMD_RegisterCommand("SofarMB_Dump", CMD_SMB_Dump, NULL);
+		CMD_RegisterCommand("SofarMB_Tx", CMD_SMB_Tx, NULL);
 	}
 }
 

@@ -2,6 +2,7 @@
 
 #include "../../new_pins.h"
 #include "../../new_cfg.h"
+#include "../../logging/logging.h"
 #include "../hal_uart.h"
 #include "serial_api.h"
 #define UART0_RX	PA_0
@@ -31,7 +32,16 @@ void HAL_UART_SendByte(byte b)
 	// bounded wait: never hang the main thread if TX never becomes writable
 	volatile unsigned int guard = 2000000;
 	while(!serial_writable(&sobj) && guard) guard--;
-	if(guard == 0) return;
+	if(guard == 0)
+	{
+		static int reported = 0;
+		if(reported < 5)
+		{
+			reported++;
+			ADDLOG_ERROR(LOG_FEATURE_DRV, "UART TX stuck, byte dropped");
+		}
+		return;
+	}
 	serial_putc(&sobj, b);
 }
 
