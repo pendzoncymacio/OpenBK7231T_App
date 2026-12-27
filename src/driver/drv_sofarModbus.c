@@ -110,6 +110,7 @@ static void SMB_SendRequest(int bi) {
 	}
 	smb_waiting = true;
 	smb_waitSec = 0;
+	ADDLOG_INFO(LOG_FEATURE_DRV, "SofarMB: sent req block %i reg 0x%04X cnt %i", bi, smb_blocks[bi].start, smb_blocks[bi].count);
 }
 
 static void SMB_EndCycle(void) {
@@ -214,6 +215,7 @@ static void SMB_ParseRx(void) {
 	}
 	b->valid = 1;
 	smb_okCount++;
+	ADDLOG_INFO(LOG_FEATURE_DRV, "SofarMB: response OK block %i", smb_cur);
 	SMB_SetStatus(1);
 	SMB_Publish(smb_cur);
 	SMB_NextBlock();
@@ -222,8 +224,8 @@ static void SMB_ParseRx(void) {
 // ---------------------------------------------------------------- commands
 
 static void SMB_UartStart(void) {
-	// BISECT BUILD: UART init intentionally disabled
-	ADDLOG_INFO(LOG_FEATURE_DRV, "SofarMB: UART init skipped (bisect build)");
+	UART_InitUART(smb_baud, 0, false);
+	UART_InitReceiveRingBuffer(SMB_RX_BUFFER);
 }
 
 static commandResult_t CMD_SMB_Setup(const void *context, const char *cmd, const char *args, int cmdFlags) {
@@ -321,7 +323,7 @@ static commandResult_t CMD_SMB_Dump(const void *context, const char *cmd, const 
 			ADDLOG_INFO(LOG_FEATURE_DRV, "SofarMB: %s", line);
 		}
 	}
-	ADDLOG_INFO(LOG_FEATURE_DRV, "SofarMB: ok=%u err=%u", (unsigned)smb_okCount, (unsigned)smb_errCount);
+	ADDLOG_INFO(LOG_FEATURE_DRV, "SofarMB: ok=%u err=%u nb=%i wait=%i cycle=%i timer=%i", (unsigned)smb_okCount, (unsigned)smb_errCount, smb_nblocks, smb_waiting, smb_cycleActive, smb_timer);
 	return CMD_RES_OK;
 }
 
@@ -350,13 +352,20 @@ void SofarMB_Init(void) {
 }
 
 void SofarMB_OnEverySecond(void) {
+	static int dbgTicks = 0;
 	if (smb_nblocks == 0) return;
+	if (dbgTicks < 40) {
+		dbgTicks++;
+		ADDLOG_INFO(LOG_FEATURE_DRV, "SofarMB: tick nb=%i wait=%i cycle=%i timer=%i ok=%u err=%u rx=%i",
+			smb_nblocks, smb_waiting, smb_cycleActive, smb_timer, (unsigned)smb_okCount, (unsigned)smb_errCount, UART_GetDataSize());
+	}
 
 	if (smb_waiting) {
 		smb_waitSec++;
 		if (smb_waitSec >= SMB_TIMEOUT_SEC) {
 			// no answer (inverter off at night?) - abort cycle, retry after the interval
 			smb_errCount++;
+			ADDLOG_INFO(LOG_FEATURE_DRV, "SofarMB: timeout, rx bytes=%i", UART_GetDataSize());
 			SMB_SetStatus(0);
 			SMB_EndCycle();
 		}

@@ -28,7 +28,10 @@ static void uart_cb(uint32_t id, SerialIrq event)
 
 void HAL_UART_SendByte(byte b)
 {
-	while(!serial_writable(&sobj));
+	// bounded wait: never hang the main thread if TX never becomes writable
+	volatile unsigned int guard = 2000000;
+	while(!serial_writable(&sobj) && guard) guard--;
+	if(guard == 0) return;
 	serial_putc(&sobj, b);
 }
 
