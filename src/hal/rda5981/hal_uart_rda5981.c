@@ -38,7 +38,9 @@ void HAL_UART_SendByte(byte b)
 		if(reported < 5)
 		{
 			reported++;
-			ADDLOG_ERROR(LOG_FEATURE_DRV, "UART TX stuck, byte dropped");
+			ADDLOG_ERROR(LOG_FEATURE_DRV, "UART TX stuck, byte dropped; idx=%i FSR=%08X LSR=%08X MCR=%08X LCR=%08X FCR=%08X DLL=%02X DLH=%02X",
+				(int)sobj.index, (unsigned)sobj.uart->FSR, (unsigned)sobj.uart->LSR, (unsigned)sobj.uart->MCR,
+				(unsigned)sobj.uart->LCR, (unsigned)sobj.uart->FCR, (unsigned)sobj.uart->DLL, (unsigned)sobj.uart->DLH);
 		}
 		return;
 	}
