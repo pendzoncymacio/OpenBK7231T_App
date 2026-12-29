@@ -86,6 +86,7 @@ set(OBKM_SRC
 	${OBK_SRCS}driver/drv_doorSensorWithDeepSleep.c
 	${OBK_SRCS}driver/drv_ds1820_common.c
 	${OBK_SRCS}driver/drv_ds1820_simple.c
+	${OBK_SRCS}driver/drv_sofarModbus.c
 	${OBK_SRCS}driver/drv_ds1820_full.c
 	${OBK_SRCS}driver/drv_esphome_api.c
 	${OBK_SRCS}driver/drv_esphome_api_server.c
@@ -97,7 +98,6 @@ set(OBKM_SRC
 	${OBK_SRCS}driver/drv_httpButtons.c
 	${OBK_SRCS}driver/drv_hue.c
 	${OBK_SRCS}driver/drv_ir2.c
-	${OBK_SRCS}driver/drv_ir_proxy.c
 	${OBK_SRCS}driver/drv_kp18058.c
 	${OBK_SRCS}driver/drv_kp18068.c
 	${OBK_SRCS}driver/drv_max6675.c
@@ -162,7 +162,6 @@ set(OBKM_SRC
 	${OBK_SRCS}driver/drv_vkl060.c
 	${OBK_SRCS}driver/drv_wemo.c
 	${OBK_SRCS}driver/drv_widget.c
-	${OBK_SRCS}driver/drv_xiaomi_compact4.c
 	${OBK_SRCS}i2c/drv_i2c_ads1115.c
 	${OBK_SRCS}i2c/drv_i2c_lcd_pcf8574t.c
 	${OBK_SRCS}i2c/drv_i2c_main.c
