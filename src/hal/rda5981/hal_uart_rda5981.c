@@ -5,6 +5,8 @@
 #include "../../logging/logging.h"
 #include "../hal_uart.h"
 #include "serial_api.h"
+#include "pinmap.h"
+
 #define UART0_RX	PA_0
 #define UART0_TX	PA_1
 #define UART1_RX	PB_1
@@ -29,9 +31,12 @@ static void uart_cb(uint32_t id, SerialIrq event)
 
 void HAL_UART_SendByte(byte b)
 {
-	// bounded wait: never hang the main thread if TX never becomes writable
+	if(!isInitialized)
+		return;
+
+	// Sprawdzamy bezposrednio bit THRE (0x20) w rejestrze LSR zamiast wadliwego serial_writable()
 	volatile unsigned int guard = 2000000;
-	while(!serial_writable(&sobj) && guard) guard--;
+	while(!(sobj.uart->LSR & 0x20) && guard) guard--;
 	if(guard == 0)
 	{
 		static int reported = 0;
@@ -44,7 +49,7 @@ void HAL_UART_SendByte(byte b)
 		}
 		return;
 	}
-	serial_putc(&sobj, b);
+	sobj.uart->THR = b;
 }
 
 int HAL_UART_Init(int baud, int parity, bool hwflowc, int txOverride, int rxOverride)
@@ -53,23 +58,26 @@ int HAL_UART_Init(int baud, int parity, bool hwflowc, int txOverride, int rxOver
 	{
 		serial_free(&sobj);
 	}
-	PinName tx = UART0_TX, rx = UART0_RX;
-	if(CFG_HasFlag(OBK_FLAG_USE_SECONDARY_UART))
-	{
-		tx = UART1_TX;
-		rx = UART1_RX;
-	}
+
+	// Odpinamy PD_2 i PD_3 (piny 17 i 18) od sprzetowego UART1, aby nie zaklocaly linii RX
+	pin_function(UART1_1_RX, 0);
+	pin_function(UART1_1_TX, 0);
+
+	// Wymuszamy piny 5 (PB_2 / TX) i 6 (PB_1 / RX) modulu HF-LPT230
+	PinName tx = UART1_TX;
+	PinName rx = UART1_RX;
+
 	serial_init(&sobj, tx, rx);
 	serial_baud(&sobj, baud);
 	serial_format(&sobj, 8, parity, 1);
+
+	// Wylaczamy sprzetowa kontrole przeplywu (Auto-CTS/RTS), ktora blokowala nadajnik
+	serial_set_flow_control(&sobj, FlowControlNone, NC, NC);
+	sobj.uart->MCR = 0x00000000;
+
 	serial_irq_handler(&sobj, uart_cb, (uint32_t)&sobj);
 	serial_irq_set(&sobj, RxIrq, 1);
-	if(hwflowc)
-	{
-		tx = UART1_1_TX;
-		rx = UART1_1_RX;
-		serial_set_flow_control(&sobj, FlowControlRTSCTS, UART1_1_RTS, UART1_1_CTS);
-	}
+
 	isInitialized = true;
 	return 1;
 }
