@@ -726,8 +726,8 @@
 #define ENABLE_ADVANCED_CHANNELTYPES_DISCOVERY	1
 #define NEW_TCP_SERVER							1
 #define NO_CHIP_TEMPERATURE						1
-#define ENABLE_DRIVER_AHT2X						1
-#define ENABLE_I2C								1
+//#define ENABLE_DRIVER_AHT2X						1
+//#define ENABLE_I2C								1
 #define ENABLE_LITTLEFS							1
 
 #elif PLATFORM_LN8825
