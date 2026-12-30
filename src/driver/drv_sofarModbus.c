@@ -239,7 +239,6 @@ static commandResult_t CMD_SMB_Setup(const void *context, const char *cmd, const
 	smb_waiting = false;
 	smb_cycleActive = false;
 	smb_timer = 1;
-	if (smb_baud != oldBaud) SMB_UartStart();
 	ADDLOG_INFO(LOG_FEATURE_DRV, "SofarMB: baud=%i addr=%i interval=%is", smb_baud, smb_addr, smb_interval);
 	return CMD_RES_OK;
 }
