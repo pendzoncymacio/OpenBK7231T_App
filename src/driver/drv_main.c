@@ -28,6 +28,7 @@
 #include "drv_hlw8112.h"
 #include "drv_xiaomi_compact4.h"
 #include "drv_DCF77.h"
+#include "drv_modbusMaster.h
 
 void DRV_MQTTServer_Init();
 void DRV_MQTTServer_AppendInformationToHTTPIndexPage(http_request_t *request, int bPreState);
@@ -132,6 +133,25 @@ static driver_t g_drivers[] = {
 	false,                                   // loaded
 	},
 #endif
+
+#if ENABLE_DRIVER_MODBUSMASTER
+	//drvdetail:{"name":"ModbusMaster",
+	//drvdetail:"title":"Modbus RTU Master",
+	//drvdetail:"descr":"Generic Modbus RTU master driver reading holding/input registers over UART into channels.",
+	//drvdetail:"requires":""}
+	{ "ModbusMaster",                        // Driver Name
+	ModbusMaster_Init,                       // Init
+	ModbusMaster_OnEverySecond,              // onEverySecond
+	NULL,                                    // appendInformationToHTTPIndexPage
+	ModbusMaster_RunQuickTick,               // runQuickTick
+	ModbusMaster_Shutdown,                   // stopFunction
+	NULL,                                    // onChannelChanged
+	NULL,                                    // onHassDiscovery
+	false,                                   // loaded
+	},
+#endif
+
+
 #if ENABLE_DRIVER_DMX
 	//drvdetail:{"name":"DMX",
 	//drvdetail:"title":"TODO",
