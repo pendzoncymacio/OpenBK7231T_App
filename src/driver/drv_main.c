@@ -28,7 +28,7 @@
 #include "drv_hlw8112.h"
 #include "drv_xiaomi_compact4.h"
 #include "drv_DCF77.h"
-#include "drv_modbusMaster.h
+#include "drv_modbusMaster.h"
 
 void DRV_MQTTServer_Init();
 void DRV_MQTTServer_AppendInformationToHTTPIndexPage(http_request_t *request, int bPreState);
